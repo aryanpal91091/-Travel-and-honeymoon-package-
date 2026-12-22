@@ -26,7 +26,7 @@ async function startServer() {
       console.log('Embedded MongoDB connected and seeded.');
     }
 
-    const server = app.listen(env.port, () => {
+    const server = app.listen(env.port, '0.0.0.0', () => {
       console.log(`WanderWise AI Server running on http://localhost:${env.port}`);
     });
 
