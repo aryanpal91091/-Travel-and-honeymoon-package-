@@ -99,7 +99,41 @@ const packageSchema = new mongoose.Schema(
     packageType: {
       type: String,
       required: true,
-      enum: ['Adventure', 'Family', 'Honeymoon', 'Luxury', 'Budget', 'Group Tour', 'Cultural'],
+      enum: [
+        'Adventure',
+        'Family',
+        'Honeymoon',
+        'Luxury',
+        'Budget',
+        'Group Tour',
+        'Cultural',
+        'Weekend Getaway',
+        'Custom',
+      ],
+    },
+    travelScope: {
+      type: String,
+      enum: ['Domestic', 'International'],
+      default: 'Domestic',
+      index: true,
+    },
+    isHoneymoonSpecial: {
+      type: Boolean,
+      default: false,
+    },
+    honeymoonPerks: {
+      type: [String],
+      default: [],
+    },
+    addOnServices: {
+      type: [
+        {
+          name: { type: String, required: true, trim: true },
+          price: { type: Number, required: true, min: 0 },
+          description: { type: String, default: '' },
+        },
+      ],
+      default: [],
     },
     hotelDetails: {
       name: { type: String, required: true },

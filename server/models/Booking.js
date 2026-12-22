@@ -73,6 +73,15 @@ const bookingSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    additionalServices: {
+      type: [
+        {
+          name: { type: String, required: true, trim: true },
+          price: { type: Number, required: true, min: 0 },
+        },
+      ],
+      default: [],
+    },
     hotelBooking: {
       partnerType: {
         type: String,
@@ -92,6 +101,7 @@ const bookingSchema = new mongoose.Schema(
     pricing: {
       pricePerPerson: { type: Number, required: true, min: 0 },
       subtotal: { type: Number, required: true, min: 0 },
+      addOnsTotal: { type: Number, default: 0, min: 0 },
       taxesAndFees: { type: Number, required: true, min: 0 },
       discountAmount: { type: Number, default: 0, min: 0 },
       couponCode: { type: String, default: '' },

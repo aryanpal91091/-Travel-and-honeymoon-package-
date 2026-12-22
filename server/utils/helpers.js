@@ -15,9 +15,16 @@ export function generateBookingId() {
   return `WW-${year}-${suffix}`;
 }
 
-export function calculateBookingPricing({ pricePerPerson, travelersCount, coupon }) {
+export function calculateBookingPricing({
+  pricePerPerson,
+  travelersCount,
+  coupon,
+  addOnsTotal = 0,
+}) {
   const subtotal = Math.round(pricePerPerson * travelersCount);
-  const taxesAndFees = Math.round(subtotal * 0.05); // 5% GST on tour packages in India
+  const addOnsAmount = Math.max(0, Math.round(addOnsTotal));
+  const taxableBase = subtotal + addOnsAmount;
+  const taxesAndFees = Math.round(taxableBase * 0.05); // 5% GST on tour packages
 
   let discountAmount = 0;
   let couponCode = '';
@@ -34,11 +41,12 @@ export function calculateBookingPricing({ pricePerPerson, travelersCount, coupon
     couponCode = coupon.code;
   }
 
-  const totalAmount = Math.max(0, subtotal + taxesAndFees - discountAmount);
+  const totalAmount = Math.max(0, taxableBase + taxesAndFees - discountAmount);
 
   return {
     pricePerPerson,
     subtotal,
+    addOnsTotal: addOnsAmount,
     taxesAndFees,
     discountAmount,
     couponCode,

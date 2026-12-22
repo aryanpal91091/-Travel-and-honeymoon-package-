@@ -28,7 +28,12 @@ const destinationSchema = new mongoose.Schema(
     region: {
       type: String,
       required: true,
-      enum: ['North India', 'South India', 'West India', 'East India', 'Islands', 'Himalayas'],
+      enum: ['North India', 'South India', 'West India', 'East India', 'Islands', 'Himalayas', 'International'],
+    },
+    travelScope: {
+      type: String,
+      enum: ['Domestic', 'International'],
+      default: 'Domestic',
     },
     category: {
       type: String,

@@ -28,6 +28,36 @@ const contactMessageSchema = new mongoose.Schema(
       minlength: 10,
       maxlength: 2000,
     },
+    enquiryType: {
+      type: String,
+      enum: ['General', 'Honeymoon', 'Custom Package', 'Package Enquiry'],
+      default: 'General',
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    destination: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    travelDate: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    budget: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    packageTitle: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     status: {
       type: String,
       enum: ['New', 'In Review', 'Resolved'],
