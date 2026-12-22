@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #F4F7FB;
+    color: #172B4D;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#123B5D] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#0C2942] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#20B8A9]/50 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#20B8A9] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#17988B] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#20B8A9]/50 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-accent {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#FF9F43] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#E88628] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#FF9F43]/50 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-outline {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#172B4D] transition-all duration-200 hover:border-[#123B5D]/40 hover:bg-[#EBF2F8]/60 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#123B5D]/20 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .input-field {
+    @apply min-h-[46px] w-full rounded-2xl border border-slate-200/90 bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#172B4D] placeholder-slate-400 transition focus:border-[#20B8A9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#20B8A9]/20;
+  }
+
+  .m3-card {
+    @apply rounded-[24px] border border-slate-200/70 bg-white shadow-card transition-all duration-200;
+  }
+
+  .m3-chip {
+    @apply inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition active:scale-[0.97];
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
