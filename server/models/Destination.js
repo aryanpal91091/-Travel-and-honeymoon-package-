@@ -38,7 +38,7 @@ const destinationSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ['Mountains', 'Beaches', 'Heritage', 'Adventure', 'Spiritual', 'Backwaters', 'Honeymoon'],
+      enum: ['Mountains', 'Beaches', 'Heritage', 'Adventure', 'Spiritual', 'Backwaters', 'Honeymoon', 'Luxury'],
     },
     image: {
       type: String,

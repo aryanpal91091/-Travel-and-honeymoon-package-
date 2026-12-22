@@ -27,6 +27,7 @@ const createBookingSchema = z.object({
   contactEmail: z.string().trim().email().toLowerCase(),
   contactPhone: z.string().trim().min(7).max(20),
   specialRequests: z.string().trim().max(500).optional().default(''),
+  additionalServices: z.array(z.string().trim().min(1)).optional().default([]),
   couponCode: z.string().trim().toUpperCase().optional().default(''),
   hotelBookingPartnerType: z.enum(['OYO', 'Hotel']).optional(),
 });
@@ -109,10 +110,24 @@ export const createBooking = asyncHandler(async (req, res) => {
     );
   }
 
+  // Match requested add-on services strictly against the package's catalog prices
+  const catalogAddOns = new Map(
+    (updatedPkg.addOnServices || []).map((svc) => [svc.name.toLowerCase(), svc])
+  );
+  const selectedServices = [];
+  for (const reqName of data.additionalServices || []) {
+    const match = catalogAddOns.get(String(reqName).toLowerCase());
+    if (match && !selectedServices.some((s) => s.name === match.name)) {
+      selectedServices.push({ name: match.name, price: match.price });
+    }
+  }
+  const addOnsTotal = selectedServices.reduce((sum, s) => sum + Number(s.price || 0), 0);
+
   const pricing = calculateBookingPricing({
     pricePerPerson: updatedPkg.pricePerPerson,
     travelersCount: data.travelersCount,
     coupon: validCoupon,
+    addOnsTotal,
   });
 
   try {
@@ -135,6 +150,7 @@ export const createBooking = asyncHandler(async (req, res) => {
       contactEmail: data.contactEmail,
       contactPhone: data.contactPhone,
       specialRequests: data.specialRequests,
+      additionalServices: selectedServices,
       hotelBooking: {
         partnerType,
         partnerName:

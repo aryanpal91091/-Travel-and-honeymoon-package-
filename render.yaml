@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: wanderwise-ai-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: PAYZOPLUS_MERCHANT_ID
+        sync: false
+      - key: PAYZOPLUS_API_KEY
+        sync: false
+      - key: PAYZOPLUS_SECRET_KEY
+        sync: false
+      - key: PAYZOPLUS_BASE_URL
+        value: https://sandbox.payzoplus.com/v1
+      - key: PAYZOPLUS_CHECKOUT_URL
+        value: https://checkout.payzoplus.com/v1/pay
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ADMIN_NAME
+        value: WanderWise Admin
+      - key: ADMIN_EMAIL
+        value: admin@wanderwise.ai
+      - key: ADMIN_PASSWORD
+        sync: false

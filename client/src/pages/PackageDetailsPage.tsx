@@ -14,6 +14,9 @@ import {
   Users,
   Utensils,
   X,
+  Sparkles,
+  MessageCircle,
+  Send,
 } from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
 import { Review, TravelPackage } from '../types';
@@ -41,6 +44,15 @@ export default function PackageDetailsPage() {
   // Review form state
   const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', comment: '' });
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  // Quick package enquiry state
+  const [enqForm, setEnqForm] = useState({
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    message: '',
+  });
+  const [sendingEnq, setSendingEnq] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -250,6 +262,50 @@ export default function PackageDetailsPage() {
                 <p className="font-display font-bold text-[#172B4D]">{pkg.mealsIncluded}</p>
               </div>
             </div>
+
+            {pkg.isHoneymoonSpecial && (pkg.honeymoonPerks?.length || 0) > 0 && (
+              <div className="mt-6 rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600">
+                  <Heart className="h-4 w-4 fill-current" />
+                  Special Honeymoon Inclusions
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {pkg.honeymoonPerks?.map((perk) => (
+                    <span
+                      key={perk}
+                      className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-rose-700 shadow-sm"
+                    >
+                      ♥ {perk}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(pkg.addOnServices?.length || 0) > 0 && (
+              <div className="mt-6 border-t border-slate-100 pt-5">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#123B5D]">
+                  <Sparkles className="h-4 w-4 text-[#20B8A9]" />
+                  Optional Add-On Experiences (Selectable at Checkout)
+                </p>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  {pkg.addOnServices?.map((svc) => (
+                    <div
+                      key={svc.name}
+                      className="flex items-center justify-between rounded-xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-[#172B4D]">{svc.name}</p>
+                        {svc.description && (
+                          <p className="text-[11px] text-slate-500">{svc.description}</p>
+                        )}
+                      </div>
+                      <span className="font-bold text-[#123B5D]">+{formatINR(svc.price)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Hotel & Transportation */}
@@ -508,6 +564,85 @@ export default function PackageDetailsPage() {
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#20B8A9]" />
                 <span>{pkg.cancellationPolicy}</span>
               </div>
+            </div>
+
+            {/* Quick Custom Enquiry & WhatsApp */}
+            <div className="mt-6 border-t border-slate-100 pt-5">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-sm font-bold text-[#123B5D]">
+                  Need Custom Dates or Info?
+                </h3>
+                <a
+                  href={`https://wa.me/919109163433?text=${encodeURIComponent(
+                    `Hi WanderWise AI! I'd like details about "${pkg.title}" (${pkg.destinationName}).`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                  WhatsApp
+                </a>
+              </div>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setSendingEnq(true);
+                  try {
+                    const { data } = await api.post('/enquiries', {
+                      ...enqForm,
+                      enquiryType: pkg.packageType === 'Honeymoon' ? 'Honeymoon' : 'Package Enquiry',
+                      destination: pkg.destinationName,
+                      packageTitle: pkg.title,
+                      subject: `Package Enquiry: ${pkg.title}`,
+                    });
+                    showToast(data.message || 'Enquiry submitted!', 'success');
+                    setEnqForm((prev) => ({ ...prev, message: '' }));
+                  } catch (err) {
+                    showToast(getApiErrorMessage(err, 'Could not submit enquiry'), 'error');
+                  } finally {
+                    setSendingEnq(false);
+                  }
+                }}
+                className="mt-3 space-y-2.5"
+              >
+                <input
+                  type="text"
+                  required
+                  value={enqForm.name}
+                  onChange={(e) => setEnqForm({ ...enqForm, name: e.target.value })}
+                  placeholder="Your Name"
+                  className="input-field py-2 text-xs"
+                />
+                <input
+                  type="email"
+                  required
+                  value={enqForm.email}
+                  onChange={(e) => setEnqForm({ ...enqForm, email: e.target.value })}
+                  placeholder="Email Address"
+                  className="input-field py-2 text-xs"
+                />
+                <input
+                  type="tel"
+                  value={enqForm.phone}
+                  onChange={(e) => setEnqForm({ ...enqForm, phone: e.target.value })}
+                  placeholder="Phone / WhatsApp"
+                  className="input-field py-2 text-xs"
+                />
+                <textarea
+                  rows={2}
+                  required
+                  minLength={10}
+                  value={enqForm.message}
+                  onChange={(e) => setEnqForm({ ...enqForm, message: e.target.value })}
+                  placeholder="Ask about custom dates, couple surprises, or group rates..."
+                  className="input-field py-2 text-xs"
+                />
+                <button type="submit" disabled={sendingEnq} className="btn-outline w-full py-2 text-xs">
+                  <Send className="h-3.5 w-3.5" />
+                  {sendingEnq ? 'Sending...' : 'Send Enquiry'}
+                </button>
+              </form>
             </div>
           </div>
         </aside>

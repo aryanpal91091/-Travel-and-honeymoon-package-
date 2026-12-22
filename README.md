@@ -124,5 +124,23 @@ npm test
 ```
 
 ## Production Deployment
-1. Set `NODE_ENV=production`, `COOKIE_SECURE=true`, strong `JWT_SECRET`, production `MONGODB_URI`, and production `CLIENT_URL`.
-2. Build the frontend (`npm run build`), serve `client/dist` via CDN/Nginx/Vercel or Express static hosting, and run `npm start --prefix server` behind HTTPS/reverse proxy.
+
+### Backend on Render (using `render.yaml` Blueprint)
+1. Push this repository to GitHub (`.env`, `server/.env`, and `client/.env` are excluded by `.gitignore`).
+2. In **Render Dashboard**, click **New + → Blueprint**, connect your GitHub repository, and apply [`render.yaml`](render.yaml).
+3. Provide the prompted secrets in Render Environment Variables:
+   - `MONGODB_URI`: Your MongoDB Atlas `mongodb+srv://...` URI (ensure Atlas Network Access allows `0.0.0.0/0`).
+   - `CLIENT_URL`: Your deployed Vercel frontend URL (e.g. `https://wanderwise-ai.vercel.app`).
+   - `ADMIN_PASSWORD`: Strong initial admin password.
+   - Optional: `PAYZOPLUS_*` and `GEMINI_API_KEY` / `OPENAI_API_KEY`.
+4. After the Render service is live, seed your Atlas cluster once from your local terminal (with `MONGODB_URI` set in `server/.env`):
+   ```bash
+   npm run seed
+   ```
+
+### Frontend on Vercel
+1. In **Vercel Dashboard**, click **Add New → Project** and import your GitHub repository.
+2. Set **Root Directory** to `client` (uses `client/vercel.json` for SPA routing and `npm run build` → `dist`).
+3. Add Environment Variable:
+   - `VITE_API_URL` = `https://<your-render-service>.onrender.com/api`
+4. Deploy and update `CLIENT_URL` on Render to match your live Vercel URL (`https://...vercel.app`).

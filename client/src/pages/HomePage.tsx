@@ -13,6 +13,14 @@ import {
   Send,
   CheckCircle2,
   MapPin,
+  Heart,
+  Plane,
+  Compass,
+  Crown,
+  Mountain,
+  Users,
+  CalendarClock,
+  Sliders,
 } from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
 import { Coupon, Destination, Review, TravelPackage } from '../types';
@@ -195,6 +203,106 @@ export default function HomePage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* 2b. Travel & Honeymoon Packages Categories */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
+              Curated Travel Collections
+            </span>
+            <h2 className="mt-1 font-display text-3xl font-extrabold text-[#123B5D]">
+              Travel & Honeymoon Packages
+            </h2>
+          </div>
+          <Link
+            to="/honeymoon"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600 hover:text-[#123B5D]"
+          >
+            Explore Honeymoon Specials
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+          {[
+            {
+              title: 'Domestic Packages',
+              desc: 'Kashmir, Manali, Goa & Kerala',
+              to: '/packages?scope=Domestic',
+              icon: Compass,
+              tone: 'bg-[#E6F7F5] text-[#123B5D]',
+            },
+            {
+              title: 'International Holidays',
+              desc: 'Maldives, Bali & island retreats',
+              to: '/packages?scope=International',
+              icon: Plane,
+              tone: 'bg-sky-50 text-sky-700',
+            },
+            {
+              title: 'Honeymoon Specials',
+              desc: 'Candlelight dinners & couple resorts',
+              to: '/honeymoon',
+              icon: Heart,
+              tone: 'bg-rose-50 text-rose-600',
+            },
+            {
+              title: 'Luxury Vacations',
+              desc: '5-star villas & boutique palaces',
+              to: '/packages?type=Luxury',
+              icon: Crown,
+              tone: 'bg-[#FFF4E8] text-[#FF9F43]',
+            },
+            {
+              title: 'Adventure Tours',
+              desc: 'Ladakh passes, rafting & snow treks',
+              to: '/packages?type=Adventure',
+              icon: Mountain,
+              tone: 'bg-emerald-50 text-emerald-700',
+            },
+            {
+              title: 'Family Vacations',
+              desc: 'Comfort stays & kid-friendly sightseeing',
+              to: '/packages?type=Family',
+              icon: Users,
+              tone: 'bg-indigo-50 text-indigo-700',
+            },
+            {
+              title: 'Weekend Getaways',
+              desc: '2–3 day express breaks',
+              to: '/packages?type=Weekend%20Getaway',
+              icon: CalendarClock,
+              tone: 'bg-amber-50 text-amber-700',
+            },
+            {
+              title: 'Custom Packages',
+              desc: 'Tailored routes & flexible hotels',
+              to: '/packages?type=Custom',
+              icon: Sliders,
+              tone: 'bg-slate-100 text-[#123B5D]',
+            },
+          ].map((cat) => (
+            <Link
+              key={cat.title}
+              to={cat.to}
+              className="m3-card group flex flex-col justify-between p-4 hover:-translate-y-0.5 hover:shadow-cardHover"
+            >
+              <span
+                className={`flex h-10 w-10 items-center justify-center rounded-2xl ${cat.tone}`}
+              >
+                <cat.icon className="h-5 w-5" />
+              </span>
+              <div className="mt-3">
+                <h3 className="font-display text-sm font-bold text-[#123B5D] group-hover:text-[#20B8A9]">
+                  {cat.title}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500">{cat.desc}</p>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 

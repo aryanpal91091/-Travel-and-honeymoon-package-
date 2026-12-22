@@ -39,6 +39,7 @@ export default function BookingPage() {
   const [contactPhone, setContactPhone] = useState(user?.phone || '');
   const [specialRequests, setSpecialRequests] = useState('');
   const [hotelPartnerType, setHotelPartnerType] = useState<'OYO' | 'Hotel'>('Hotel');
+  const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
 
   // Coupon state
   const [couponInput, setCouponInput] = useState('');
@@ -115,9 +116,12 @@ export default function BookingPage() {
 
   const selectedDep = pkg.departureDates.find((d) => d._id === departureDateId);
   const subtotal = pkg.pricePerPerson * travelersCount;
-  const taxes = Math.round(subtotal * 0.05);
+  const addOnsTotal = (pkg.addOnServices || [])
+    .filter((s) => selectedAddOns.includes(s.name))
+    .reduce((sum, s) => sum + Number(s.price || 0), 0);
+  const taxes = Math.round((subtotal + addOnsTotal) * 0.05);
   const discount = appliedCoupon?.discountAmount || 0;
-  const totalAmount = Math.max(0, subtotal + taxes - discount);
+  const totalAmount = Math.max(0, subtotal + addOnsTotal + taxes - discount);
 
   const handleApplyCoupon = async () => {
     if (!couponInput.trim()) return;
@@ -127,6 +131,7 @@ export default function BookingPage() {
         code: couponInput.trim(),
         pricePerPerson: pkg.pricePerPerson,
         travelersCount,
+        addOnsTotal,
       });
       setAppliedCoupon({
         code: data.coupon.code,
@@ -179,6 +184,7 @@ export default function BookingPage() {
         contactEmail,
         contactPhone,
         specialRequests,
+        additionalServices: selectedAddOns,
         couponCode: appliedCoupon?.code || '',
         hotelBookingPartnerType: hotelPartnerType,
       });
@@ -477,6 +483,53 @@ export default function BookingPage() {
                 />
               </div>
             </div>
+
+            {(pkg.addOnServices?.length || 0) > 0 && (
+              <div className="mt-5 border-t border-slate-100 pt-5">
+                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#123B5D]">
+                  Optional Additional Experiences & Services
+                </p>
+                <div className="space-y-2.5">
+                  {pkg.addOnServices?.map((svc) => {
+                    const checked = selectedAddOns.includes(svc.name);
+                    return (
+                      <label
+                        key={svc.name}
+                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
+                          checked
+                            ? 'border-[#20B8A9] bg-[#E6F7F5]/60'
+                            : 'border-slate-200 bg-[#F8FAFC] hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              setSelectedAddOns((prev) =>
+                                e.target.checked
+                                  ? [...prev, svc.name]
+                                  : prev.filter((item) => item !== svc.name)
+                              );
+                            }}
+                            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#20B8A9] focus:ring-[#20B8A9]"
+                          />
+                          <div>
+                            <p className="text-xs font-bold text-[#123B5D]">{svc.name}</p>
+                            {svc.description && (
+                              <p className="text-[11px] text-slate-500">{svc.description}</p>
+                            )}
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-xs font-extrabold text-[#123B5D]">
+                          +{formatINR(svc.price)}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
         </div>
 
@@ -533,6 +586,12 @@ export default function BookingPage() {
                 </span>
                 <span>{formatINR(subtotal)}</span>
               </div>
+              {addOnsTotal > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>Additional Services ({selectedAddOns.length})</span>
+                  <span>{formatINR(addOnsTotal)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-slate-600">
                 <span>GST & Service Fees (5%)</span>
                 <span>{formatINR(taxes)}</span>

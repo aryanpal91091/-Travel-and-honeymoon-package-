@@ -13,6 +13,7 @@ import DestinationsPage from './pages/DestinationsPage';
 import DestinationDetailPage from './pages/DestinationDetailPage';
 import PackagesPage from './pages/PackagesPage';
 import PackageDetailsPage from './pages/PackageDetailsPage';
+import HoneymoonPage from './pages/HoneymoonPage';
 import ComparePage from './pages/ComparePage';
 import BookingPage from './pages/BookingPage';
 import MyBookingsPage from './pages/MyBookingsPage';
@@ -34,6 +35,7 @@ export function AppRoutes() {
         <Route path="/destinations/:slug" element={<DestinationDetailPage />} />
         <Route path="/packages" element={<PackagesPage />} />
         <Route path="/packages/:slug" element={<PackageDetailsPage />} />
+        <Route path="/honeymoon" element={<HoneymoonPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />

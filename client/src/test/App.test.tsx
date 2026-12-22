@@ -59,6 +59,12 @@ describe('WanderWise AI Frontend Routes & Core UI', () => {
     expect(screen.getByLabelText('Confirm Password')).toBeInTheDocument();
   });
 
+  it('renders Honeymoon Packages page with enquiry form', async () => {
+    renderRoute('/honeymoon');
+    expect(await screen.findByText('Romantic Escapes Crafted Just for Two')).toBeInTheDocument();
+    expect(screen.getByText('Personalized Honeymoon Enquiry')).toBeInTheDocument();
+  });
+
   it('renders 404 NotFound page for unknown routes', () => {
     renderRoute('/unknown-route-xyz');
     expect(screen.getByText('404')).toBeInTheDocument();

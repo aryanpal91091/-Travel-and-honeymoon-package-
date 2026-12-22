@@ -27,6 +27,10 @@ export default function PackageCard({ pkg }: PackageCardProps) {
 
   const wishlisted = wishlistIds.includes(pkg._id);
   const compared = isInCompare(pkg._id);
+  const discountPct =
+    pkg.originalPrice && pkg.originalPrice > pkg.pricePerPerson
+      ? Math.round(((pkg.originalPrice - pkg.pricePerPerson) / pkg.originalPrice) * 100)
+      : 0;
 
   const handleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -73,6 +77,11 @@ export default function PackageCard({ pkg }: PackageCardProps) {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {discountPct > 0 && (
+            <span className="rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+              {discountPct}% OFF
+            </span>
+          )}
           {pkg.isTrending && (
             <span className="rounded-full bg-[#FF9F43] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
               Trending
@@ -81,6 +90,11 @@ export default function PackageCard({ pkg }: PackageCardProps) {
           <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#123B5D] backdrop-blur-sm">
             {pkg.packageType}
           </span>
+          {pkg.travelScope === 'International' && (
+            <span className="rounded-full bg-[#123B5D]/90 px-2.5 py-1 text-[11px] font-semibold text-[#20B8A9] backdrop-blur-sm">
+              International
+            </span>
+          )}
         </div>
 
         <div className="absolute right-3 top-3 flex gap-1.5">
@@ -176,12 +190,20 @@ export default function PackageCard({ pkg }: PackageCardProps) {
               </span>
             </div>
 
-            <Link
-              to={`/packages/${pkg.slug}`}
-              className="btn-primary px-4 py-2 text-xs sm:text-sm"
-            >
-              View Details
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                to={`/packages/${pkg.slug}`}
+                className="btn-outline min-h-[38px] px-3.5 py-1.5 text-xs"
+              >
+                Details
+              </Link>
+              <Link
+                to={user ? `/book/${pkg.slug}` : `/packages/${pkg.slug}`}
+                className="btn-primary min-h-[38px] px-4 py-1.5 text-xs"
+              >
+                Book Now
+              </Link>
+            </div>
           </div>
         </div>
       </div>

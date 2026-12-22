@@ -7,7 +7,19 @@ import PackageCard from '../components/PackageCard';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../components/StateViews';
 
 const HOTEL_CATEGORIES = ['All', '3-Star', '4-Star', '5-Star', 'Boutique Resort', 'Luxury Camp'];
-const PACKAGE_TYPES = ['All', 'Adventure', 'Family', 'Honeymoon', 'Luxury', 'Budget', 'Cultural', 'Group Tour'];
+const PACKAGE_TYPES = [
+  'All',
+  'Honeymoon',
+  'Luxury',
+  'Adventure',
+  'Family',
+  'Weekend Getaway',
+  'Custom',
+  'Budget',
+  'Cultural',
+  'Group Tour',
+];
+const TRAVEL_SCOPES = ['All', 'Domestic', 'International'];
 
 export default function PackagesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -17,7 +29,8 @@ export default function PackagesPage() {
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [durationFilter, setDurationFilter] = useState('All');
   const [hotelCategory, setHotelCategory] = useState('All');
-  const [packageType, setPackageType] = useState('All');
+  const [packageType, setPackageType] = useState(searchParams.get('type') || 'All');
+  const [travelScope, setTravelScope] = useState(searchParams.get('scope') || 'All');
   const [minRating, setMinRating] = useState('');
   const [sort, setSort] = useState('popular');
 
@@ -59,6 +72,7 @@ export default function PackagesPage() {
           maxDays,
           hotelCategory: hotelCategory !== 'All' ? hotelCategory : undefined,
           packageType: packageType !== 'All' ? packageType : undefined,
+          travelScope: travelScope !== 'All' ? travelScope : undefined,
           minRating: minRating || undefined,
           sort,
           limit: 30,
@@ -70,7 +84,7 @@ export default function PackagesPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, destination, maxPrice, durationFilter, hotelCategory, packageType, minRating, sort]);
+  }, [q, destination, maxPrice, durationFilter, hotelCategory, packageType, travelScope, minRating, sort]);
 
   useEffect(() => {
     const timer = setTimeout(fetchPackages, 200);
@@ -84,6 +98,7 @@ export default function PackagesPage() {
     setDurationFilter('All');
     setHotelCategory('All');
     setPackageType('All');
+    setTravelScope('All');
     setMinRating('');
     setSort('popular');
     setSearchParams({});
@@ -219,16 +234,30 @@ export default function PackagesPage() {
             ))}
           </div>
 
-          <select
-            value={minRating}
-            onChange={(e) => setMinRating(e.target.value)}
-            aria-label="Minimum rating filter"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#172B4D]"
-          >
-            <option value="">Any Rating</option>
-            <option value="4.5">4.5★ & above</option>
-            <option value="4.8">4.8★ & above</option>
-          </select>
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              value={travelScope}
+              onChange={(e) => setTravelScope(e.target.value)}
+              aria-label="Travel scope filter"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#172B4D]"
+            >
+              {TRAVEL_SCOPES.map((s) => (
+                <option key={s} value={s}>
+                  {s === 'All' ? 'Domestic & Intl' : s}
+                </option>
+              ))}
+            </select>
+            <select
+              value={minRating}
+              onChange={(e) => setMinRating(e.target.value)}
+              aria-label="Minimum rating filter"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#172B4D]"
+            >
+              <option value="">Any Rating</option>
+              <option value="4.5">4.5★ & above</option>
+              <option value="4.8">4.8★ & above</option>
+            </select>
+          </div>
         </div>
       </div>
 

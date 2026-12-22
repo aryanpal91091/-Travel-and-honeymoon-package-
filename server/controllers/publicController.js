@@ -22,11 +22,12 @@ export const listActiveOffers = asyncHandler(async (req, res) => {
 });
 
 export const validateCoupon = asyncHandler(async (req, res) => {
-  const { code, pricePerPerson, travelersCount } = z
+  const { code, pricePerPerson, travelersCount, addOnsTotal = 0 } = z
     .object({
       code: z.string().trim().min(2).toUpperCase(),
       pricePerPerson: z.coerce.number().min(0),
       travelersCount: z.coerce.number().int().min(1).max(20),
+      addOnsTotal: z.coerce.number().min(0).optional().default(0),
     })
     .parse(req.body);
 
@@ -50,7 +51,7 @@ export const validateCoupon = asyncHandler(async (req, res) => {
     );
   }
 
-  const pricing = calculateBookingPricing({ pricePerPerson, travelersCount, coupon });
+  const pricing = calculateBookingPricing({ pricePerPerson, travelersCount, coupon, addOnsTotal });
   res.json({
     success: true,
     coupon: {
@@ -70,6 +71,15 @@ export const submitContact = asyncHandler(async (req, res) => {
       email: z.string().trim().email('Please enter a valid email address').toLowerCase(),
       subject: z.string().trim().min(3, 'Subject must be at least 3 characters').max(150),
       message: z.string().trim().min(10, 'Message must be at least 10 characters').max(2000),
+      enquiryType: z
+        .enum(['General', 'Honeymoon', 'Custom Package', 'Package Enquiry'])
+        .optional()
+        .default('General'),
+      phone: z.string().trim().max(25).optional().default(''),
+      destination: z.string().trim().max(100).optional().default(''),
+      travelDate: z.string().trim().max(50).optional().default(''),
+      budget: z.string().trim().max(60).optional().default(''),
+      packageTitle: z.string().trim().max(150).optional().default(''),
     })
     .parse(req.body);
 
@@ -80,7 +90,10 @@ export const submitContact = asyncHandler(async (req, res) => {
 
   res.status(201).json({
     success: true,
-    message: 'Thank you for reaching out! Our travel desk will reply within 24 hours.',
+    message:
+      data.enquiryType === 'Honeymoon'
+        ? 'Honeymoon enquiry received! Our romance concierge will reach out with a tailored itinerary.'
+        : 'Thank you for reaching out! Our travel desk will reply within 24 hours.',
     ticketId: msg._id,
   });
 });

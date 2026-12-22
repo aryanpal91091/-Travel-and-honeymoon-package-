@@ -378,6 +378,15 @@ export default function MyBookingsPage() {
                 </span>
                 <span>{formatINR(invoiceBooking.pricing.subtotal)}</span>
               </div>
+              {(invoiceBooking.pricing.addOnsTotal || 0) > 0 && (
+                <div className="flex justify-between text-slate-600">
+                  <span>
+                    Additional Services (
+                    {invoiceBooking.additionalServices?.map((s) => s.name).join(', ')})
+                  </span>
+                  <span>{formatINR(invoiceBooking.pricing.addOnsTotal)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-slate-600">
                 <span>Taxes & Service Fees (5% GST)</span>
                 <span>{formatINR(invoiceBooking.pricing.taxesAndFees)}</span>

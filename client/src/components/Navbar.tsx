@@ -30,6 +30,7 @@ const navLinks = [
   { label: 'Home', to: '/', icon: Home },
   { label: 'Destinations', to: '/destinations', icon: MapPin },
   { label: 'Packages', to: '/packages', icon: Compass },
+  { label: 'Honeymoon', to: '/honeymoon', icon: Heart },
   { label: 'Compare', to: '/compare', icon: Scale },
   { label: 'About Us', to: '/about', icon: Info },
   { label: 'Contact', to: '/contact', icon: Phone },

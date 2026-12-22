@@ -17,6 +17,7 @@ export interface Destination {
   tagline: string;
   description: string;
   region: string;
+  travelScope?: 'Domestic' | 'International';
   category: string;
   image: string;
   gallery?: string[];
@@ -61,6 +62,10 @@ export interface TravelPackage {
   hotelBookingPartner?: string;
   hotelBookingIncluded?: boolean;
   packageType: string;
+  travelScope?: 'Domestic' | 'International';
+  isHoneymoonSpecial?: boolean;
+  honeymoonPerks?: string[];
+  addOnServices?: { name: string; price: number; description?: string }[];
   hotelDetails: {
     name: string;
     category: string;
@@ -131,6 +136,7 @@ export interface TravelerInput {
 export interface BookingPricing {
   pricePerPerson: number;
   subtotal: number;
+  addOnsTotal?: number;
   taxesAndFees: number;
   discountAmount: number;
   couponCode?: string;
@@ -172,6 +178,7 @@ export interface Booking {
   contactEmail: string;
   contactPhone: string;
   specialRequests?: string;
+  additionalServices?: { name: string; price: number }[];
   hotelBooking?: HotelBookingInfo;
   pricing: BookingPricing;
   status: 'Pending' | 'Confirmed' | 'Cancelled' | 'Completed';
@@ -196,4 +203,20 @@ export interface ChatMessage {
   links?: ChatLink[];
   provider?: string;
   createdAt?: string;
+}
+
+export interface CustomerEnquiry {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+  enquiryType: 'General' | 'Honeymoon' | 'Custom Package' | 'Package Enquiry';
+  destination?: string;
+  travelDate?: string;
+  budget?: string;
+  packageTitle?: string;
+  status: 'New' | 'In Review' | 'Resolved';
+  createdAt: string;
 }

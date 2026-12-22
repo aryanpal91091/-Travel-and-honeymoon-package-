@@ -5,8 +5,8 @@ import { Destination } from '../types';
 import DestinationCard from '../components/DestinationCard';
 import { CardGridSkeleton, EmptyState, ErrorState } from '../components/StateViews';
 
-const CATEGORIES = ['All', 'Mountains', 'Beaches', 'Heritage', 'Adventure', 'Spiritual', 'Backwaters', 'Honeymoon'];
-const REGIONS = ['All', 'Himalayas', 'North India', 'South India', 'West India', 'East India', 'Islands'];
+const CATEGORIES = ['All', 'Mountains', 'Beaches', 'Heritage', 'Adventure', 'Spiritual', 'Backwaters', 'Honeymoon', 'Luxury'];
+const REGIONS = ['All', 'Himalayas', 'North India', 'South India', 'West India', 'East India', 'Islands', 'International'];
 
 export default function DestinationsPage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);

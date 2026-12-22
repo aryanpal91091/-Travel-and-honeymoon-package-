@@ -30,7 +30,22 @@ const packageSchema = z.object({
     'Budget',
     'Group Tour',
     'Cultural',
+    'Weekend Getaway',
+    'Custom',
   ]),
+  travelScope: z.enum(['Domestic', 'International']).optional().default('Domestic'),
+  isHoneymoonSpecial: z.boolean().optional().default(false),
+  honeymoonPerks: z.array(z.string().trim()).optional().default([]),
+  addOnServices: z
+    .array(
+      z.object({
+        name: z.string().trim().min(2),
+        price: z.coerce.number().min(0),
+        description: z.string().trim().optional().default(''),
+      })
+    )
+    .optional()
+    .default([]),
   hotelDetails: z.object({
     name: z.string().trim().min(2),
     category: z.string().trim().min(2),
@@ -84,6 +99,8 @@ export const listPackages = asyncHandler(async (req, res) => {
     maxDays,
     hotelCategory = '',
     packageType = '',
+    travelScope = '',
+    honeymoonOnly = '',
     minRating,
     trending = '',
     sort = 'popular',
@@ -136,6 +153,15 @@ export const listPackages = asyncHandler(async (req, res) => {
   }
   if (packageType && packageType !== 'All') {
     filter.packageType = packageType;
+  }
+  if (travelScope && travelScope !== 'All') {
+    filter.travelScope = travelScope;
+  }
+  if (honeymoonOnly === 'true') {
+    filter.$and = [
+      ...(filter.$and || []),
+      { $or: [{ packageType: 'Honeymoon' }, { isHoneymoonSpecial: true }] },
+    ];
   }
   if (minRating !== undefined && minRating !== '') {
     filter.rating = { $gte: Number(minRating) };

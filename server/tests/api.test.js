@@ -89,8 +89,8 @@ describe('WanderWise AI Backend API Integration Tests', () => {
         .get('/api/admin/stats')
         .set('Authorization', `Bearer ${adminToken}`);
       expect(res.status).toBe(200);
-      expect(res.body.stats.totalDestinations).toBe(10);
-      expect(res.body.stats.totalPackages).toBeGreaterThanOrEqual(10);
+      expect(res.body.stats.totalDestinations).toBeGreaterThanOrEqual(10);
+      expect(res.body.stats.totalPackages).toBeGreaterThanOrEqual(12);
     });
   });
 
@@ -109,6 +109,16 @@ describe('WanderWise AI Backend API Integration Tests', () => {
       for (const pkg of res.body.packages) {
         expect(pkg.pricePerPerson).toBeLessThanOrEqual(15000);
       }
+    });
+
+    it('filters international & honeymoon special packages', async () => {
+      const intlRes = await request(app).get('/api/packages?travelScope=International');
+      expect(intlRes.status).toBe(200);
+      expect(intlRes.body.packages.length).toBeGreaterThanOrEqual(2);
+
+      const hmRes = await request(app).get('/api/packages?honeymoonOnly=true');
+      expect(hmRes.status).toBe(200);
+      expect(hmRes.body.packages.length).toBeGreaterThanOrEqual(4);
     });
 
     it('compares packages and highlights transparent bestValueId', async () => {
@@ -266,6 +276,22 @@ describe('WanderWise AI Backend API Integration Tests', () => {
         email: 'rohan@example.com',
         subject: 'Group booking inquiry',
         message: 'Looking for a 12-person customized Ladakh itinerary in June.',
+      });
+      expect(res.status).toBe(201);
+      expect(res.body.ticketId).toBeTruthy();
+    });
+
+    it('submits personalized honeymoon enquiry cleanly', async () => {
+      const res = await request(app).post('/api/enquiries').send({
+        name: 'Ananya & Kabir',
+        email: 'ananya@example.com',
+        phone: '+91 9876543210',
+        enquiryType: 'Honeymoon',
+        destination: 'Maldives',
+        travelDate: 'February 2027',
+        budget: '₹1,20,000',
+        subject: 'Honeymoon Package Enquiry - Maldives',
+        message: 'Interested in an overwater villa with candlelight sandbank dinner.',
       });
       expect(res.status).toBe(201);
       expect(res.body.ticketId).toBeTruthy();

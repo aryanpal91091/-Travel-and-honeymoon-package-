@@ -860,10 +860,10 @@ export function buildPackagesSeed(destMap) {
       hotelCategory: '4-Star',
       packageType: 'Honeymoon',
       isHoneymoonSpecial: true,
-      honeymoonPerks: ['Dal Lake Sunset Shikara', 'Flower Decorated Houseboat', 'Kesar Milk & Cake Welcome'],
+      honeymoonPerks: ['Beachfront Sunset Dinner', 'Couple Snorkeling Guide', 'Complimentary Honeymoon Cake'],
       addOnServices: [
-        { name: 'Private Candlelight Houseboat Dinner', price: 2499, description: 'Traditional Wazwan & continental dinner on deck' },
-        { name: 'Gulmarg Gondola Priority Pass', price: 1850, description: 'Phase 1 cable car assistance' },
+        { name: 'Beachside Candlelight Dinner', price: 3200, description: 'Private beach table setup at Havelock' },
+        { name: 'Couple Scuba Discovery Dive', price: 5400, description: 'PADI instructor-led shore dive with photos' },
       ],
       hotelDetails: {
         name: 'Coral Cove Resort & Havelock Sea Villas',

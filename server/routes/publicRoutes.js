@@ -14,6 +14,7 @@ const router = Router();
 router.get('/offers', listActiveOffers);
 router.post('/coupons/validate', validateCoupon);
 router.post('/contact', optionalAuth, submitContact);
+router.post('/enquiries', optionalAuth, submitContact);
 router.post('/newsletter', subscribeNewsletter);
 router.get('/testimonials', getPublicTestimonials);
 router.get('/wishlist', requireAuth, getWishlist);

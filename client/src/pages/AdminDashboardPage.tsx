@@ -18,11 +18,11 @@ import {
   X,
 } from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
-import { Booking, Coupon, Destination, Review, TravelPackage } from '../types';
+import { Booking, Coupon, CustomerEnquiry, Destination, Review, TravelPackage } from '../types';
 import { formatDate, formatINR } from '../utils/format';
 import { useToast } from '../context/ToastContext';
 
-type Tab = 'overview' | 'destinations' | 'packages' | 'bookings' | 'users' | 'offers' | 'reviews';
+type Tab = 'overview' | 'destinations' | 'packages' | 'bookings' | 'users' | 'offers' | 'reviews' | 'enquiries';
 
 interface AdminStats {
   totalUsers: number;
@@ -70,6 +70,7 @@ export default function AdminDashboardPage() {
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [enquiries, setEnquiries] = useState<CustomerEnquiry[]>([]);
 
   // Filters / Pagination
   const [bookingSearch, setBookingSearch] = useState('');
@@ -108,6 +109,10 @@ export default function AdminDashboardPage() {
     hotelCategory: '4-Star',
     hotelBookingPartner: 'Direct Hotel Partner',
     packageType: 'Family',
+    travelScope: 'Domestic',
+    isHoneymoonSpecial: false,
+    honeymoonPerks: '',
+    itineraryText: 'Arrival & Local Check-in | Meet our local representative and check in.',
     hotelName: 'Grand Heritage Resort',
     hotelLocation: 'City Center',
     transportMode: 'Private AC SUV',
@@ -200,6 +205,15 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
+  const loadEnquiries = useCallback(async () => {
+    try {
+      const { data } = await api.get('/admin/messages');
+      setEnquiries(data.messages || []);
+    } catch {
+      // handled
+    }
+  }, []);
+
   useEffect(() => {
     loadOverview();
   }, [loadOverview]);
@@ -209,7 +223,8 @@ export default function AdminDashboardPage() {
     if (tab === 'users') loadUsers();
     if (tab === 'offers') loadCoupons();
     if (tab === 'reviews') loadReviews();
-  }, [tab, loadBookings, loadUsers, loadCoupons, loadReviews]);
+    if (tab === 'enquiries') loadEnquiries();
+  }, [tab, loadBookings, loadUsers, loadCoupons, loadReviews, loadEnquiries]);
 
   const handleImageUpload = async (
     file: File,
@@ -266,6 +281,21 @@ export default function AdminDashboardPage() {
 
   const handleSavePackage = async (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedItinerary = pkgForm.itineraryText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line, index) => {
+        const [titlePart, ...descParts] = line.split('|');
+        return {
+          day: index + 1,
+          title: (titlePart || `Day ${index + 1}`).trim(),
+          description: (descParts.join('|') || 'Sightseeing and leisure stay.').trim(),
+          meals: ['Breakfast'],
+          stay: pkgForm.hotelName,
+        };
+      });
+
     const payload = {
       title: pkgForm.title,
       destination: pkgForm.destination || destinations[0]?._id,
@@ -278,6 +308,12 @@ export default function AdminDashboardPage() {
       hotelCategory: pkgForm.hotelCategory,
       hotelBookingPartner: pkgForm.hotelBookingPartner,
       packageType: pkgForm.packageType,
+      travelScope: pkgForm.travelScope,
+      isHoneymoonSpecial: pkgForm.isHoneymoonSpecial || pkgForm.packageType === 'Honeymoon',
+      honeymoonPerks: pkgForm.honeymoonPerks
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
       hotelDetails: {
         name: pkgForm.hotelName,
         category: pkgForm.hotelCategory,
@@ -299,8 +335,8 @@ export default function AdminDashboardPage() {
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
-      itinerary: editingPkg?.itinerary?.length
-        ? editingPkg.itinerary
+      itinerary: parsedItinerary.length
+        ? parsedItinerary
         : [
             {
               day: 1,
@@ -310,15 +346,23 @@ export default function AdminDashboardPage() {
               stay: pkgForm.hotelName,
             },
           ],
-      departureDates: editingPkg?.departureDates?.length
-        ? editingPkg.departureDates
-        : [
-            {
-              date: pkgForm.departureDate,
-              totalSeats: Number(pkgForm.totalSeats),
-              availableSeats: Number(pkgForm.availableSeats),
-            },
-          ],
+      departureDates:
+        editingPkg && editingPkg.departureDates?.length > 1
+          ? [
+              {
+                date: pkgForm.departureDate,
+                totalSeats: Number(pkgForm.totalSeats),
+                availableSeats: Number(pkgForm.availableSeats),
+              },
+              ...editingPkg.departureDates.slice(1),
+            ]
+          : [
+              {
+                date: pkgForm.departureDate,
+                totalSeats: Number(pkgForm.totalSeats),
+                availableSeats: Number(pkgForm.availableSeats),
+              },
+            ],
       isTrending: pkgForm.isTrending,
     };
 
@@ -407,6 +451,7 @@ export default function AdminDashboardPage() {
     { id: 'users', label: 'Users', icon: Users },
     { id: 'offers', label: 'Offers', icon: Tag },
     { id: 'reviews', label: 'Reviews', icon: MessageSquare },
+    { id: 'enquiries', label: 'Enquiries', icon: MessageSquare },
   ];
 
   const maxStatusCount = Math.max(
@@ -726,6 +771,12 @@ export default function AdminDashboardPage() {
                             hotelCategory: p.hotelCategory,
                             hotelBookingPartner: p.hotelBookingPartner || 'Direct Hotel Partner',
                             packageType: p.packageType,
+                            travelScope: p.travelScope || 'Domestic',
+                            isHoneymoonSpecial: Boolean(p.isHoneymoonSpecial),
+                            honeymoonPerks: (p.honeymoonPerks || []).join(', '),
+                            itineraryText: (p.itinerary || [])
+                              .map((d) => `${d.title} | ${d.description}`)
+                              .join('\n'),
                             hotelName: p.hotelDetails?.name || '',
                             hotelLocation: p.hotelDetails?.location || '',
                             transportMode: p.transportDetails?.mode || '',
@@ -1143,6 +1194,68 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
+      {/* TAB 8: ENQUIRIES */}
+      {tab === 'enquiries' && (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="font-display text-lg font-bold text-[#123B5D]">
+            Customer & Honeymoon Enquiries ({enquiries.length})
+          </h2>
+          <div className="mt-4 space-y-3">
+            {enquiries.length === 0 ? (
+              <p className="text-sm text-slate-500">No enquiries received yet.</p>
+            ) : (
+              enquiries.map((enq) => (
+                <div
+                  key={enq._id}
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-100 bg-[#F8FAFC] p-4 sm:flex-row sm:items-center"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          enq.enquiryType === 'Honeymoon'
+                            ? 'bg-rose-100 text-rose-700'
+                            : 'bg-[#E6F7F5] text-[#123B5D]'
+                        }`}
+                      >
+                        {enq.enquiryType || 'General'}
+                      </span>
+                      <span className="text-xs font-bold text-[#123B5D]">{enq.subject}</span>
+                      <span className="text-[11px] text-slate-400">
+                        {formatDate(enq.createdAt)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      <strong>{enq.name}</strong> ({enq.email}
+                      {enq.phone ? ` · ${enq.phone}` : ''})
+                      {enq.destination ? ` · Dest: ${enq.destination}` : ''}
+                      {enq.budget ? ` · Budget: ${enq.budget}` : ''}
+                      {enq.travelDate ? ` · Dates: ${enq.travelDate}` : ''}
+                    </p>
+                    <p className="text-sm text-slate-700">{enq.message}</p>
+                  </div>
+                  <select
+                    value={enq.status}
+                    onChange={async (e) => {
+                      await api.patch(`/admin/messages/${enq._id}`, { status: e.target.value });
+                      showToast('Enquiry status updated', 'success');
+                      loadEnquiries();
+                    }}
+                    className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold"
+                  >
+                    {['New', 'In Review', 'Resolved'].map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Destination Modal */}
       {destModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -1187,7 +1300,7 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setDestForm({ ...destForm, region: e.target.value })}
                 className="input-field"
               >
-                {['Himalayas', 'North India', 'South India', 'West India', 'East India', 'Islands'].map((r) => (
+                {['Himalayas', 'North India', 'South India', 'West India', 'East India', 'Islands', 'International'].map((r) => (
                   <option key={r} value={r}>{r}</option>
                 ))}
               </select>
@@ -1385,10 +1498,44 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setPkgForm({ ...pkgForm, packageType: e.target.value })}
                 className="input-field"
               >
-                {['Adventure', 'Family', 'Honeymoon', 'Luxury', 'Budget', 'Group Tour', 'Cultural'].map((t) => (
+                {[
+                  'Adventure',
+                  'Family',
+                  'Honeymoon',
+                  'Luxury',
+                  'Weekend Getaway',
+                  'Custom',
+                  'Budget',
+                  'Group Tour',
+                  'Cultural',
+                ].map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
               </select>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <select
+                value={pkgForm.travelScope}
+                onChange={(e) => setPkgForm({ ...pkgForm, travelScope: e.target.value })}
+                className="input-field"
+              >
+                <option value="Domestic">Domestic</option>
+                <option value="International">International</option>
+              </select>
+              <input
+                type="number"
+                min={0}
+                value={pkgForm.originalPrice}
+                onChange={(e) => setPkgForm({ ...pkgForm, originalPrice: Number(e.target.value) })}
+                placeholder="Original Price (Discount)"
+                className="input-field"
+              />
+              <input
+                type="date"
+                value={pkgForm.departureDate}
+                onChange={(e) => setPkgForm({ ...pkgForm, departureDate: e.target.value })}
+                className="input-field"
+              />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -1406,6 +1553,36 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setPkgForm({ ...pkgForm, mealsIncluded: e.target.value })}
                 placeholder="Meals Included"
                 className="input-field"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#123B5D] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={pkgForm.isHoneymoonSpecial}
+                  onChange={(e) => setPkgForm({ ...pkgForm, isHoneymoonSpecial: e.target.checked })}
+                  className="h-4 w-4 rounded border-slate-300 text-rose-600"
+                />
+                Honeymoon Special Collection
+              </label>
+              <input
+                type="text"
+                value={pkgForm.honeymoonPerks}
+                onChange={(e) => setPkgForm({ ...pkgForm, honeymoonPerks: e.target.value })}
+                placeholder="Honeymoon perks (comma-separated, e.g. Candlelight Dinner, Couple Spa)"
+                className="input-field flex-1 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-[#123B5D]">
+                Day-wise Itinerary (one day per line: Title | Description)
+              </label>
+              <textarea
+                rows={3}
+                value={pkgForm.itineraryText}
+                onChange={(e) => setPkgForm({ ...pkgForm, itineraryText: e.target.value })}
+                placeholder="Arrival & Check-in | Welcome drink and evening sunset walk"
+                className="input-field text-xs"
               />
             </div>
             <button type="submit" className="btn-primary w-full">

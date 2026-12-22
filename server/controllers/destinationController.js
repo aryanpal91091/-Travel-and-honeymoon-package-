@@ -16,7 +16,9 @@ const destinationSchema = z.object({
     'East India',
     'Islands',
     'Himalayas',
+    'International',
   ]),
+  travelScope: z.enum(['Domestic', 'International']).optional().default('Domestic'),
   category: z.enum([
     'Mountains',
     'Beaches',
@@ -25,6 +27,7 @@ const destinationSchema = z.object({
     'Spiritual',
     'Backwaters',
     'Honeymoon',
+    'Luxury',
   ]),
   image: z.string().trim().min(5),
   gallery: z.array(z.string().trim()).optional().default([]),
